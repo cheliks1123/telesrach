@@ -20,6 +20,16 @@ jobs:
           submodules: recursive
           fetch-depth: 1
 
+      - name: Check API secrets
+        shell: pwsh
+        env:
+          TDESKTOP_API_ID: ${{ secrets.TDESKTOP_API_ID }}
+          TDESKTOP_API_HASH: ${{ secrets.TDESKTOP_API_HASH }}
+        run: |
+          if (-not $env:TDESKTOP_API_ID -or -not $env:TDESKTOP_API_HASH) {
+            throw "Add the TDESKTOP_API_ID and TDESKTOP_API_HASH repository secrets."
+          }
+
       - name: Disk space (before)
         shell: pwsh
         run: Get-PSDrive C, D | Select-Object Name, @{n = 'FreeGB'; e = { [math]::Round($_.Free / 1GB, 1) } }, @{n = 'UsedGB'; e = { [math]::Round($_.Used / 1GB, 1) } }
@@ -39,7 +49,7 @@ jobs:
           python-version: '3.10'
 
       - name: Restore build directory cache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: D:\TBuild\tdesktop\out
           key: out310-${{ github.run_id }}
@@ -53,11 +63,12 @@ jobs:
           if (Test-Path $c) { Remove-Item $c -Force; "removed CMakeCache.txt" } else { "no CMakeCache.txt" }
 
       - name: Restore libraries cache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: D:\TBuild\Libraries
-          key: tbuild-libs-${{ hashFiles('Telegram/build/prepare/prepare.py') }}-v1
+          key: tbuild-libs-${{ hashFiles('Telegram/build/prepare/prepare.py') }}-v1-${{ github.run_id }}
           restore-keys: |
+            tbuild-libs-${{ hashFiles('Telegram/build/prepare/prepare.py') }}-v1
             tbuild-libs-
 
       - name: Prepare dependencies
@@ -66,6 +77,20 @@ jobs:
           call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
           cd /d %TBUILD%
           python tdesktop\Telegram\build\prepare\prepare.py silent
+
+      - name: Libraries size
+        if: always()
+        shell: pwsh
+        run: |
+          $sum = (Get-ChildItem D:\TBuild\Libraries -Recurse -File -Force | Measure-Object Length -Sum).Sum
+          "Libraries: {0:N1} GB" -f ($sum / 1GB)
+
+      - name: Save libraries cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: D:\TBuild\Libraries
+          key: tbuild-libs-${{ hashFiles('Telegram/build/prepare/prepare.py') }}-v1-${{ github.run_id }}
 
       - name: Configure
         shell: cmd
@@ -114,6 +139,13 @@ jobs:
           powershell -NoProfile -Command "Get-Content '%TBUILD%\build.log' -Tail 150"
           echo BUILD_EXIT=%RC%
           exit /b %RC%
+
+      - name: Save build directory cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: D:\TBuild\tdesktop\out
+          key: out310-${{ github.run_id }}
 
       - name: Upload build log
         if: always()

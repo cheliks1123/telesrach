@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "settings/sections/settings_plugins_list.h"
 
+#include "settings/sections/settings_plugins_store.h"
+
 #include "core/file_utilities.h"
 #include "lang/lang_keys.h"
 #include "plugins/plugins_manager.h"
@@ -452,7 +454,10 @@ object_ptr<Ui::RpWidget> CreatePluginsList(
 		rpl::producer<> reloaded) {
 	auto result = object_ptr<PluginCardList>(parent, controller);
 	const auto raw = result.data();
-	std::move(reloaded) | rpl::on_next([=] {
+	rpl::merge(
+		std::move(reloaded),
+		PluginInstalls()
+	) | rpl::on_next([=] {
 		raw->rebuildDelayed();
 	}, raw->lifetime());
 	return result;

@@ -12,12 +12,15 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "plugins/plugins_manager.h"
 #include "settings/sections/settings_main.h"
 #include "settings/sections/settings_plugins_list.h"
+#include "settings/sections/settings_plugins_store.h"
 #include "settings/settings_builder.h"
 #include "settings/settings_common_session.h"
+#include "ui/layers/generic_box.h"
 #include "ui/toast/toast.h"
 #include "ui/ui_utility.h"
 #include "ui/widgets/buttons.h"
 #include "ui/vertical_list.h"
+#include "window/window_session_controller.h"
 #include "ui/wrap/vertical_layout.h"
 
 #include "rpl/variable.h"
@@ -235,12 +238,11 @@ base::weak_qptr<Ui::RpWidget> Plugins::createPinnedToBottom(
 	const auto content = Ui::CreateChild<Ui::RpWidget>(parent.get());
 	const auto button = Ui::CreateChild<Ui::RoundButton>(
 		content,
-		rpl::single(u"Каталог плагинов"_q),
+		rpl::single(u"Магазин плагинов"_q),
 		st::defaultActiveButton);
 	button->setFullRadius(true);
-	button->setClickedCallback([] {
-		File::OpenUrl(u"https://github.com/slimedayu-crypto/"
-			"telesrach-plugins/tree/main/plugins-sdk/plugins"_q);
+	button->setClickedCallback([window = controller()] {
+		window->show(Box(PluginsStoreBox));
 	});
 	parent->widthValue() | rpl::on_next([=](int width) {
 		const auto skip = st::boxRadius * 2;
