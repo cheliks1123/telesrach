@@ -2617,6 +2617,24 @@ void HistoryItem::applyEdition(HistoryMessageEdition &&edition) {
 	finishEdition(keyboardTop);
 }
 
+void HistoryItem::markDeleted() {
+	if (!Has<HistoryMessageDeleted>()) {
+		AddComponents(HistoryMessageDeleted::Bit());
+		history()->owner().requestItemViewRefresh(this);
+		history()->owner().requestItemResize(this);
+	}
+}
+
+void HistoryItem::rememberPreviousText(TextWithEntities text) {
+	if (text.empty() || text == originalText()) {
+		return;
+	}
+	if (!Has<HistoryMessageEditHistory>()) {
+		AddComponents(HistoryMessageEditHistory::Bit());
+	}
+	Get<HistoryMessageEditHistory>()->versions.push_back(std::move(text));
+}
+
 void HistoryItem::applyChanges(not_null<Data::Story*> story) {
 	Expects(_flags & MessageFlag::StoryItem);
 	Expects(StoryIdFromMsgId(id) == story->id());

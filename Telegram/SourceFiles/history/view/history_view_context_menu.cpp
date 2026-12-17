@@ -1418,6 +1418,12 @@ void AddMessageActions(
 		AddEphemeralAboutAction(menu, request.item);
 	}
 	AddRescheduleAction(menu, request, list);
+	if (request.item && request.selectedItems.empty()) {
+		AddEditHistoryAction(
+			menu,
+			list->controller()->uiShow(),
+			request.item);
+	}
 }
 
 void AddCopyLinkAction(
@@ -2521,6 +2527,29 @@ void AddWhenEditedForwardedAuthorActionHelper(
 		}
 		menu->addAction(MakeMessageAuthorAction(menu, item, controller));
 	}
+}
+
+void AddEditHistoryAction(
+		not_null<Ui::PopupMenu*> menu,
+		std::shared_ptr<Ui::Show> show,
+		not_null<HistoryItem*> item) {
+	const auto edits = item->Get<HistoryMessageEditHistory>();
+	if (!edits) {
+		return;
+	}
+	auto text = TextWithEntities();
+	for (const auto &version : edits->versions) {
+		if (!text.empty()) {
+			text.append(u"\n\n"_q);
+		}
+		text.append(version);
+	}
+	menu->addAction(tr::lng_context_edit_history(tr::now), [=] {
+		show->showBox(Ui::MakeInformBox({
+			.text = rpl::single(text),
+			.title = tr::lng_context_edit_history(),
+		}));
+	}, &st::menuIconEdit);
 }
 
 void AddWhoReactedAction(

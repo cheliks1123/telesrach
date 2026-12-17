@@ -3276,6 +3276,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_sponsored_message_revenue_button" = "what's this?";
 "lng_recommended_message_title" = "Recommended";
 "lng_edited" = "edited";
+"lng_message_deleted" = "deleted";
 "lng_commented" = "commented";
 "lng_approximate" = "appx.";
 "lng_repeated_daily" = "daily";
@@ -5585,6 +5586,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_context_save_music_folder" = "... Downloads";
 "lng_context_save_music_about" = "Choose where you want this audio to be saved.";
 "lng_context_copy_text" = "Copy Text";
+"lng_context_edit_history" = "Edit History";
 "lng_context_open_gif" = "Open GIF";
 "lng_context_save_gif" = "Add to GIFs";
 "lng_context_delete_gif" = "Delete";
