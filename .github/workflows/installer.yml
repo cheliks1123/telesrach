@@ -1,0 +1,50 @@
+name: Installer
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - installer
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  installer:
+    runs-on: windows-2022
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: installer
+
+      - name: Get the newest Telegram.exe build
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          while ($true) {
+            $run = gh run list -R $env:GITHUB_REPOSITORY --workflow windows-build.yml --branch plugins-ci --limit 1 --json databaseId,status,conclusion | ConvertFrom-Json
+            if (-not $run) { throw "No Windows build found." }
+            if ($run.status -eq 'completed') { break }
+            "Waiting for build $($run.databaseId)..."
+            Start-Sleep -Seconds 180
+          }
+          if ($run.conclusion -ne 'success') { throw "Build $($run.databaseId) did not succeed." }
+          gh run download $run.databaseId -R $env:GITHUB_REPOSITORY -n Telegram-windows-x64 -D app
+          if ($LASTEXITCODE) { throw "Download failed." }
+
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc installer\telesrach.iss
+          if ($LASTEXITCODE) { throw "ISCC failed." }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TelesrachSetup
+          path: out/TelesrachSetup-x64.exe
+          if-no-files-found: error
