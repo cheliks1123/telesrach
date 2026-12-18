@@ -57,6 +57,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "history/history.h"
 #include "history/history_gift_onchain_offer.h"
 #include "history/history_item_bot_invite.h"
+#include "data/data_deleted_archive.h"
 #include "history/history_item_components.h"
 #include "history/history_item_helpers.h"
 #include "history/history_unread_things.h"
@@ -2619,6 +2620,7 @@ void HistoryItem::applyEdition(HistoryMessageEdition &&edition) {
 
 void HistoryItem::markDeleted() {
 	if (!Has<HistoryMessageDeleted>()) {
+		Data::RememberDeleted(this);
 		AddComponents(HistoryMessageDeleted::Bit());
 		history()->owner().requestItemViewRefresh(this);
 		history()->owner().requestItemResize(this);

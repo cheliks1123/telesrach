@@ -263,6 +263,37 @@ bool BottomInfo::isSignedAuthorElided() const {
 	return _authorElided;
 }
 
+namespace {
+
+constexpr auto kDeletedIconWidth = 16;
+
+void PaintDeletedIcon(QPainter &p, QPoint origin, QColor color) {
+	const auto saved = p.pen();
+	auto hq = PainterHighQualityEnabler(p);
+	auto pen = QPen(color);
+	pen.setWidthF(1.2);
+	pen.setCapStyle(Qt::RoundCap);
+	pen.setJoinStyle(Qt::RoundJoin);
+	p.setPen(pen);
+	p.setBrush(Qt::NoBrush);
+	const auto x = origin.x();
+	const auto y = origin.y();
+	p.drawLine(QPointF(x + 1.5, y + 3.2), QPointF(x + 10.5, y + 3.2));
+	p.drawLine(QPointF(x + 4.5, y + 3.2), QPointF(x + 4.5, y + 1.4));
+	p.drawLine(QPointF(x + 4.5, y + 1.4), QPointF(x + 7.5, y + 1.4));
+	p.drawLine(QPointF(x + 7.5, y + 1.4), QPointF(x + 7.5, y + 3.2));
+	auto body = QPainterPath();
+	body.moveTo(x + 2.6, y + 4.6);
+	body.lineTo(x + 3.2, y + 11.2);
+	body.lineTo(x + 8.8, y + 11.2);
+	body.lineTo(x + 9.4, y + 4.6);
+	p.drawPath(body);
+	p.drawLine(QPointF(x + 6, y + 5.8), QPointF(x + 6, y + 9.8));
+	p.setPen(saved);
+}
+
+} // namespace
+
 void BottomInfo::paint(
 		Painter &p,
 		QPoint position,
@@ -273,6 +304,7 @@ void BottomInfo::paint(
 		const PaintContext &context) const {
 	const auto st = context.st;
 	const auto stm = context.messageStyle();
+	const auto dateColor = p.pen().color();
 	// RTL mirrors icons around outer width; this one leaves an icon in place.
 	const auto outer = [&](int left, const style::icon &icon) {
 		return leftToRight ? (2 * left + icon.width()) : outerWidth;
@@ -308,6 +340,15 @@ void BottomInfo::paint(
 		authorEditedWidth,
 		outerWidth);
 
+	if (_data.flags & Data::Flag::Deleted) {
+		right -= kDeletedIconWidth;
+		PaintDeletedIcon(
+			p,
+			QPoint(
+				right + 2,
+				position.y() + (st::msgDateFont->height - 12) / 2),
+			dateColor);
+	}
 	if (_data.flags & Data::Flag::Silent) {
 		const auto &icon = inverted
 			? st->historySilentInvertedIcon()
@@ -512,10 +553,7 @@ void BottomInfo::layoutDateText() {
 			& (Data::Flag::ForwardedDate | Data::Flag::FullDate))
 		? Ui::FormatDateTimeSavedFrom(_data.date)
 		: QLocale().toString(_data.date.time(), QLocale::ShortFormat));
-	const auto deleted = (_data.flags & Data::Flag::Deleted)
-		? (tr::lng_message_deleted(tr::now) + ' ')
-		: QString();
-	const auto afterAuthor = prefix + deleted + date;
+	const auto afterAuthor = prefix + date;
 	const auto afterAuthorWidth = st::msgDateFont->width(afterAuthor);
 	const auto authorWidth = st::msgDateFont->width(author);
 	const auto maxWidth = st::maxSignatureSize;
@@ -615,6 +653,9 @@ QSize BottomInfo::countOptimalSize() {
 	}
 	if (_data.flags & Data::Flag::Pinned) {
 		width += st::historyPinWidth;
+	}
+	if (_data.flags & Data::Flag::Deleted) {
+		width += kDeletedIconWidth;
 	}
 	if (_data.flags & Data::Flag::Silent) {
 		width += st::historySilentWidth;

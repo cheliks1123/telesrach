@@ -7,13 +7,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #pragma once
 
-namespace Ui {
-class GenericBox;
-} // namespace Ui
+#include "settings/settings_type.h"
 
 namespace Settings {
 
-void PluginsStoreBox(not_null<Ui::GenericBox*> box);
+[[nodiscard]] Type PluginsStoreId();
 
 [[nodiscard]] rpl::producer<> PluginInstalls();
 

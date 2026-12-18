@@ -40,6 +40,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "mtproto/mtproto_config.h"
 #include "settings/sections/settings_advanced.h"
 #include "settings/sections/settings_calls.h"
+#include "settings/sections/settings_deleted.h"
+#include "settings/sections/settings_plugins.h"
+#include "settings/sections/settings_plugins_store.h"
 #include "settings/sections/settings_information.h"
 #include "settings/settings_common.h"
 #include "storage/localstorage.h"
@@ -768,6 +771,24 @@ void MainMenu::setupMenu() {
 			_controller->session().supportTemplates().reload();
 		});
 	}
+	addAction(
+		rpl::single(u"Магазин плагинов"_q),
+		{ &st::menuIconShop }
+	)->setClickedCallback([=] {
+		controller->showSettings(PluginsStoreId());
+	});
+	addAction(
+		rpl::single(u"Плагины"_q),
+		{ &st::menuIconManage }
+	)->setClickedCallback([=] {
+		controller->showSettings(PluginsId());
+	});
+	addAction(
+		rpl::single(u"Удалённые сообщения"_q),
+		{ &st::menuIconDelete }
+	)->setClickedCallback([=] {
+		controller->showSettings(DeletedMessagesId());
+	});
 	addAction(
 		tr::lng_menu_settings(),
 		{ &st::menuIconSettings }

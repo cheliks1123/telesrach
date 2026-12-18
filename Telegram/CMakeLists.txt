@@ -772,6 +772,8 @@ PRIVATE
     data/data_cloud_file.h
     data/data_cloud_themes.cpp
     data/data_cloud_themes.h
+    data/data_deleted_archive.cpp
+    data/data_deleted_archive.h
     data/data_community.cpp
     data/data_community.h
     data/data_compose_stash.h
@@ -2094,6 +2096,8 @@ PRIVATE
     settings/sections/settings_plugins.h
     settings/sections/settings_plugins_list.cpp
     settings/sections/settings_plugins_list.h
+    settings/sections/settings_deleted.cpp
+    settings/sections/settings_deleted.h
     settings/sections/settings_plugins_store.cpp
     settings/sections/settings_plugins_store.h
     settings/settings_recent_searches.cpp

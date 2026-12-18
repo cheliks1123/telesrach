@@ -242,7 +242,7 @@ base::weak_qptr<Ui::RpWidget> Plugins::createPinnedToBottom(
 		st::defaultActiveButton);
 	button->setFullRadius(true);
 	button->setClickedCallback([window = controller()] {
-		window->show(Box(PluginsStoreBox));
+		window->showSettings(PluginsStoreId());
 	});
 	parent->widthValue() | rpl::on_next([=](int width) {
 		const auto skip = st::boxRadius * 2;
